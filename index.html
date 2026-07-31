@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Classroom Row Rotation System</title>
+    
+    <!-- Material Fonts: Outfit & Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Material Symbols Outlined -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <style>
+        :root {
+            --font-main: 'Roboto', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+
+            /* Dark Theme Colors */
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-info: #06b6d4;
+            
+            --teacher-bg: linear-gradient(135deg, #f59e0b, #d97706);
+            --row-bg: rgba(15, 23, 42, 0.6);
+            --row-border: rgba(255, 255, 255, 0.05);
+            --row-active-bg: rgba(99, 102, 241, 0.15);
+            --row-active-border: #6366f1;
+            
+            --seat-bg: rgba(51, 65, 85, 0.8);
+            --seat-color: #cbd5e1;
+            --seat-hover: #475569;
+            --seat-active-bg: #10b981;
+            --seat-active-color: #ffffff;
+            --seat-active-glow: rgba(16, 185, 129, 0.5);
+
+            --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            --glass-blur: blur(16px);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #bae6fd 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --accent-primary: #2563eb;
+            --accent-primary-hover: #1d4ed8;
+            --accent-glow: rgba(37, 99, 235, 0.25);
+            
+            --teacher-bg: linear-gradient(135deg, #fbbf24, #f59e0b);
+            --row-bg: rgba(241, 245, 249, 0.8);
+            --row-border: rgba(203, 213, 225, 0.6);
+            --row-active-bg: rgba(37, 99, 235, 0.08);
+            --row-active-border: #2563eb;
+            
+            --seat-bg: #e2e8f0;
+            --seat-color: #334155;
+            --seat-hover: #cbd5e1;
+            --seat-active-bg: #059669;
+            --seat-active-color: #ffffff;
+            --seat-active-glow: rgba(5, 150, 105, 0.4);
+
+            --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+            color: var(--text-primary);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            width: 1000px;
+            max-width: 100%;
+            border-radius: 28px;
+            padding: 36px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        /* Top Header Bar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-primary);
+            color: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 16px var(--accent-glow);
+        }
+
+        h1 {
+            font-family: var(--font-heading);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: var(--row-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .day-badge {
+            background: var(--row-bg);
+            border: 1px solid var(--card-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .day-badge strong {
+            color: var(--accent-primary);
+        }
+
+        /* Controls Section */
+        .controls-card {
+            background: var(--row-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper .material-symbols-outlined {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            outline: none;
+            appearance: none;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px var(--accent-glow);
+            height: 48px;
+            align-self: flex-end;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            padding: 13px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 48px;
+            align-self: flex-end;
+        }
+
+        .btn-secondary:hover {
+            background: var(--row-bg);
+            border-color: var(--accent-primary);
+        }
+
+        /* Result Display Banner */
+        .result-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .result-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .result-badge-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: var(--row-active-bg);
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .result-details h3 {
+            font-family: var(--font-heading);
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .result-details .highlight {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .seat-tag {
+            background: var(--accent-primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        /* Classroom Visualizer */
+        .classroom-container {
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px;
+            position: relative;
+        }
+
+        .teacher-stage {
+            background: var(--teacher-bg);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .rows-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .row-item {
+            display: flex;
+            align-items: center;
+            background: var(--row-bg);
+            border: 1px solid var(--row-border);
+            border-radius: 16px;
+            padding: 12px 18px;
+            gap: 16px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s, background-color 0.3s;
+        }
+
+        .row-item.active-row {
+            background: var(--row-active-bg);
+            border-color: var(--row-active-border);
+            transform: scale(1.015);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .row-header {
+            width: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .row-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .row-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .seats-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .seat-box {
+            aspect-ratio: 1;
+            background: var(--seat-bg);
+            color: var(--seat-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .seat-box .seat-num {
+            font-size: 9px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 1px;
+        }
+
+        .seat-box .roll-num {
+            font-size: 13px;
+        }
+
+        .seat-box:hover {
+            background: var(--seat-hover);
+            transform: translateY(-3px) scale(1.08);
+            z-index: 10;
+        }
+
+        .seat-box.user-seat {
+            background: var(--seat-active-bg) !important;
+            color: var(--seat-active-color) !important;
+            box-shadow: 0 0 0 3px var(--card-bg), 0 0 16px var(--seat-active-glow);
+            transform: scale(1.15);
+            z-index: 20;
+            animation: pulseSeat 2s infinite ease-in-out;
+        }
+
+        .seat-box.user-seat .seat-num {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes pulseSeat {
+            0%, 100% {
+                box-shadow: 0 0 0 3px var(--card-bg), 0 0 16px var(--seat-active-glow);
+            }
+            50% {
+                box-shadow: 0 0 0 4px var(--card-bg), 0 0 24px var(--seat-active-glow);
+            }
+        }
+
+        /* Schedule Modal / Section */
+        .matrix-section {
+            margin-top: 28px;
+            background: var(--row-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .matrix-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .matrix-header h3 {
+            font-family: var(--font-heading);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .matrix-table-container {
+            overflow-x: auto;
+        }
+
+        table.matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        table.matrix-table th, table.matrix-table td {
+            padding: 10px 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        table.matrix-table th {
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        table.matrix-table td.highlight-cell {
+            background: var(--row-active-bg);
+            color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 28px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-top: 1px solid var(--card-border);
+            padding-top: 16px;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+
+        .seat-box:hover .tooltip {
+            opacity: 1;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                padding: 20px;
+            }
+            .seats-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            .row-header {
+                width: 75px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .controls-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+            .row-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .row-header {
+                width: 100%;
+                margin-bottom: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- Top Header -->
+    <header>
+        <div class="title-group">
+            <div class="title-icon">
+                <span class="material-symbols-outlined">event_seat</span>
+            </div>
+            <div>
+                <h1>Classroom Row Rotation</h1>
+                <div class="subtitle">Smart daily seating allocator for 60 students</div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div class="day-badge">
+                <span class="material-symbols-outlined">calendar_today</span>
+                <span>Today: <strong id="todayName">Monday</strong></span>
+            </div>
+            <button class="icon-btn" id="themeToggle" title="Toggle Light/Dark Theme">
+                <span class="material-symbols-outlined" id="themeIcon">light_mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Control Inputs Bar -->
+    <div class="controls-card">
+        
+        <div class="input-group">
+            <label class="input-label" for="rollInput">
+                <span class="material-symbols-outlined">badge</span> Roll Number (1 - 60)
+            </label>
+            <div class="input-wrapper">
+                <span class="material-symbols-outlined">search</span>
+                <input type="number" id="rollInput" placeholder="e.g. 15" min="1" max="60" value="1">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label" for="daySelect">
+                <span class="material-symbols-outlined">today</span> Select Day
+            </label>
+            <div class="input-wrapper">
+                <span class="material-symbols-outlined">schedule</span>
+                <select id="daySelect">
+                    <option value="0">Monday</option>
+                    <option value="1">Tuesday</option>
+                    <option value="2">Wednesday</option>
+                    <option value="3">Thursday</option>
+                    <option value="4">Friday</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="calculateSeating()">
+            <span class="material-symbols-outlined">manage_search</span> Find My Row
+        </button>
+
+        <button class="btn-secondary" id="animateBtn" onclick="toggleAutoRotation()">
+            <span class="material-symbols-outlined">autorenew</span> Auto Rotate
+        </button>
+
+    </div>
+
+    <!-- Result Banner -->
+    <div class="result-card" id="resultBanner">
+        <div class="result-info">
+            <div class="result-badge-icon" id="resultIcon">
+                <span class="material-symbols-outlined">airline_seat_recline_normal</span>
+            </div>
+            <div class="result-details">
+                <h3>Seating Assignment</h3>
+                <div class="highlight" id="resultText">Roll #1 is in Row 1</div>
+            </div>
+        </div>
+        <div class="seat-tag" id="seatTag">
+            <span class="material-symbols-outlined">pin_drop</span> Row 1 • Seat 1
+        </div>
+    </div>
+
+    <!-- Classroom Diagram Layout -->
+    <div class="classroom-container">
+        
+        <!-- Teacher Podium -->
+        <div class="teacher-stage">
+            <span class="material-symbols-outlined">co_present</span>
+            TEACHER PODIUM & SMART BOARD FRONT
+        </div>
+
+        <!-- 6 Classroom Rows -->
+        <div class="rows-list" id="rowsContainer">
+            <!-- Dynamically populated via JS -->
+        </div>
+
+    </div>
+
+    <!-- Rotation Schedule Matrix -->
+    <div class="matrix-section">
+        <div class="matrix-header">
+            <h3><span class="material-symbols-outlined">table_chart</span> Weekly Row Rotation Schedule</h3>
+            <span class="subtitle">Base Groups of 10 move back 1 row each weekday</span>
+        </div>
+        <div class="matrix-table-container">
+            <table class="matrix-table" id="scheduleTable">
+                <thead>
+                    <tr>
+                        <th>Base Range</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Table populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div>🎓 Designed with Material Principles & Google Fonts</div>
+        <div>Classroom Rotation System &copy; 2026</div>
+    </footer>
+
+</div>
+
+<script>
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    let autoRotateInterval = null;
+
+    // Set today's date name
+    const dateNow = new Date();
+    const dayIndex = dateNow.getDay(); // 0 is Sun, 1 is Mon...
+    const fullDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    document.getElementById("todayName").textContent = fullDays[dayIndex];
+
+    // Auto-select Monday-Friday if weekday
+    if (dayIndex >= 1 && dayIndex <= 5) {
+        document.getElementById("daySelect").value = dayIndex - 1;
+    } else {
+        document.getElementById("daySelect").value = 0; // Default to Monday on weekends
+    }
+
+    // Initialize Classroom UI
+    function buildClassroom() {
+        const container = document.getElementById("rowsContainer");
+        container.innerHTML = "";
+
+        for (let r = 1; r <= 6; r++) {
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "row-item";
+            rowDiv.id = `row-block-${r}`;
+
+            const header = document.createElement("div");
+            header.className = "row-header";
+            header.innerHTML = `
+                <div class="row-title">
+                    <span class="material-symbols-outlined" style="font-size:18px;">table_rows</span>
+                    Row ${r}
+                </div>
+                <div class="row-subtitle" id="row-range-${r}">Seats 1 - 10</div>
+            `;
+
+            const seatsGrid = document.createElement("div");
+            seatsGrid.className = "seats-grid";
+            seatsGrid.id = `seats-grid-${r}`;
+
+            rowDiv.appendChild(header);
+            rowDiv.appendChild(seatsGrid);
+            container.appendChild(rowDiv);
+        }
+    }
+
+    // Render seats and calculate student assignment
+    function calculateSeating() {
+        let roll = parseInt(document.getElementById("rollInput").value);
+        let dayShift = parseInt(document.getElementById("daySelect").value);
+
+        if (isNaN(roll) || roll < 1 || roll > 60) {
+            alert("Please enter a valid roll number between 1 and 60.");
+            return;
+        }
+
+        // Calculate assigned row for searched roll
+        // Base row index (0 to 5)
+        const baseRowIndex = Math.floor((roll - 1) / 10);
+        const seatPosition = ((roll - 1) % 10) + 1; // 1 to 10
+        const assignedRow = ((baseRowIndex + dayShift) % 6) + 1;
+
+        // Update result banner
+        document.getElementById("resultText").innerHTML = `Roll Number <strong>#${roll}</strong> assigned to <strong style="color:var(--accent-primary);">Row ${assignedRow}</strong>`;
+        document.getElementById("seatTag").innerHTML = `<span class="material-symbols-outlined">pin_drop</span> Row ${assignedRow} • Seat ${seatPosition}`;
+
+        // Populate classroom grid with students for the selected day
+        for (let r = 1; r <= 6; r++) {
+            const rowBlock = document.getElementById(`row-block-${r}`);
+            const seatsGrid = document.getElementById(`seats-grid-${r}`);
+            seatsGrid.innerHTML = "";
+
+            if (r === assignedRow) {
+                rowBlock.classList.add("active-row");
+            } else {
+                rowBlock.classList.remove("active-row");
+            }
+
+            // Calculate which base group sits in row `r` on day `dayShift`
+            // Formula: assignedRow = (baseRowIndex + dayShift) % 6 + 1
+            // Therefore: baseRowIndex = (r - 1 - dayShift + 60) % 6
+            const rBaseGroup = (r - 1 - dayShift + 60) % 6;
+            const startRoll = rBaseGroup * 10 + 1;
+            const endRoll = rBaseGroup * 10 + 10;
+
+            document.getElementById(`row-range-${r}`).textContent = `Rolls ${startRoll} - ${endRoll}`;
+
+            for (let s = 1; s <= 10; s++) {
+                const currentRoll = rBaseGroup * 10 + s;
+                const seatBox = document.createElement("div");
+                seatBox.className = "seat-box";
+
+                if (currentRoll === roll) {
+                    seatBox.classList.add("user-seat");
+                }
+
+                seatBox.innerHTML = `
+                    <span class="seat-num">S${s}</span>
+                    <span class="roll-num">#${currentRoll}</span>
+                    <div class="tooltip">Roll ${currentRoll} (Base Group ${rBaseGroup + 1})</div>
+                `;
+
+                seatBox.onclick = () => {
+                    document.getElementById("rollInput").value = currentRoll;
+                    calculateSeating();
+                };
+
+                seatsGrid.appendChild(seatBox);
+            }
+        }
+
+        updateScheduleHighlight(baseRowIndex, dayShift);
+    }
+
+    // Populate weekly rotation matrix table
+    function buildScheduleMatrix() {
+        const tbody = document.querySelector("#scheduleTable tbody");
+        tbody.innerHTML = "";
+
+        const ranges = [
+            "Rolls 1 - 10",
+            "Rolls 11 - 20",
+            "Rolls 21 - 30",
+            "Rolls 31 - 40",
+            "Rolls 41 - 50",
+            "Rolls 51 - 60"
+        ];
+
+        for (let b = 0; b < 6; b++) {
+            const tr = document.createElement("tr");
+            let tdHTML = `<td><strong>${ranges[b]}</strong></td>`;
+
+            for (let d = 0; d < 5; d++) {
+                const assignedRow = ((b + d) % 6) + 1;
+                tdHTML += `<td id="cell-${b}-${d}">Row ${assignedRow}</td>`;
+            }
+
+            tr.innerHTML = tdHTML;
+            tbody.appendChild(tr);
+        }
+    }
+
+    function updateScheduleHighlight(activeBaseIndex, activeDayIndex) {
+        document.querySelectorAll(".matrix-table td").forEach(td => td.classList.remove("highlight-cell"));
+        const targetCell = document.getElementById(`cell-${activeBaseIndex}-${activeDayIndex}`);
+        if (targetCell) {
+            targetCell.classList.add("highlight-cell");
+        }
+    }
+
+    // Auto rotate demo
+    function toggleAutoRotation() {
+        const btn = document.getElementById("animateBtn");
+        if (autoRotateInterval) {
+            clearInterval(autoRotateInterval);
+            autoRotateInterval = null;
+            btn.innerHTML = `<span class="material-symbols-outlined">autorenew</span> Auto Rotate`;
+            btn.classList.remove("btn-primary");
+            btn.classList.add("btn-secondary");
+        } else {
+            btn.innerHTML = `<span class="material-symbols-outlined">pause</span> Pause`;
+            btn.classList.remove("btn-secondary");
+            btn.classList.add("btn-primary");
+
+            autoRotateInterval = setInterval(() => {
+                const daySelect = document.getElementById("daySelect");
+                let currentDay = parseInt(daySelect.value);
+                daySelect.value = (currentDay + 1) % 5;
+                calculateSeating();
+            }, 1800);
+        }
+    }
+
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+
+    themeToggleBtn.onclick = () => {
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", newTheme);
+        themeIcon.textContent = newTheme === "dark" ? "light_mode" : "dark_mode";
+    };
+
+    // Keyboard enter trigger
+    document.getElementById("rollInput").addEventListener("keyup", function(event) {
+        if (event.key === "Enter") {
+            calculateSeating();
+        }
+    });
+
+    document.getElementById("daySelect").addEventListener("change", function() {
+        calculateSeating();
+    });
+
+    // Initial render
+    buildClassroom();
+    buildScheduleMatrix();
+    calculateSeating();
+
+</script>
+
+</body>
+</html>
